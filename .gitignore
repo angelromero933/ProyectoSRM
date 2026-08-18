@@ -1,0 +1,39 @@
+# Directorios de compilación
+build/
+cmake-build-*/
+out/
+
+# Archivos de base de datos
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Archivos compilados
+*.o
+*.obj
+*.exe
+*.out
+*.a
+*.so
+*.dylib
+
+# Archivos del IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Archivos de logs
+*.log
+*.tmp
+
+# Archivos de CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+compile_commands.json
