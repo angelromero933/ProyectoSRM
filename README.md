@@ -1,7 +1,6 @@
 ## 📝 Guía de Instalación y Compilación para el ProyectoSRM
 
 Esta guía te llevará paso a paso desde la instalación de las herramientas necesarias hasta la ejecución del programa, tanto en Windows como en Linux.
-
 ---
 
 ### 1. 📋 Instalación de Herramientas Necesarias (Requisitos)
@@ -120,4 +119,99 @@ Una vez compilado, el ejecutable se encontrará dentro de la carpeta `build/`.
 ./ProyectoSRM.exe
 ```
 
+
 ---
+
+# 🚀 Flujo de Trabajo Estándar
+# Paso 1: Verificar el estado actual
+```
+# Ver qué archivos han cambiado
+git status
+
+# Ver los cambios en detalle (opcional)
+git diff
+```
+# Paso 2: Bajar los cambios del repositorio remoto
+```
+# Descargar y fusionar los cambios de otros
+git pull origin main
+# O si trabajas en otra rama
+git pull origin develop
+```
+¿Qué pasa si hay conflictos?
+
+Git te avisará. Debes resolverlos manualmente editando los archivos.
+
+Luego, haz git add y git commit para finalizar la fusión.
+
+# Paso 3: Preparar tus cambios para subir
+```
+# Agregar archivos específicos
+git add src/main.cpp
+git add include/DatabaseManager.h
+
+# O agregar todos los archivos modificados
+git add
+
+# Verificar qué se agregó
+git status
+```
+# Paso 4: Guardar los cambios localmente (commit)
+```
+# Hacer commit con un mensaje descriptivo
+git commit -m "feat: agregar función de búsqueda de canciones"
+
+# O hacer commit de todos los archivos trackeados
+git commit -am "fix: corregir error al eliminar canciones"
+```
+Reglas para mensajes de commit:
+
++ 📝 feat: Nueva funcionalidad
+
++ 🐛 fix: Corrección de errores
+
++ 📚 docs: Cambios en documentación
+
++ 🎨 style: Formato, espacios, etc.
+
++ ♻️ refactor: Refactorización de código
+
++ ✅ test: Añadir o modificar pruebas
+
+# Paso 5: Subir cambios al repositorio remoto
+```
+# Subir los commits a la rama actual
+git push origin main
+
+# O si trabajas en otra rama
+git push origin develop
+```
+
+# Ejemplo Completo: Comienzo
+```
+#Comienzo del día: Bajar cambios
+cd /ruta/a/tu/proyecto/ProyectoSRM
+
+# 1. Ver estado actual
+git status
+
+# 2. Bajar cambios de otros
+git pull origin main
+```
+# Durante el día: Trabajar en el código
+```
+# 3. Modificar archivos (ej. src/main.cpp)
+# ... editas el código ...
+
+# 4. Ver cambios
+git status
+
+# 5. Ver cambios en detalle
+git diff src/main.cpp
+
+# 6. Agregar archivos modificados
+git add src/main.cpp       #o git add . para todos los cambios hechos
+
+# 7. Hacer commit
+git commit -m "feat: agregar menú de opciones en terminal"
+```
