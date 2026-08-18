@@ -1,4 +1,3 @@
-```markdown
 ## 📝 Guía de Instalación y Compilación para el ProyectoSRM
 
 Esta guía te llevará paso a paso desde la instalación de las herramientas necesarias hasta la ejecución del programa, tanto en Windows como en Linux.
@@ -61,7 +60,7 @@ Dentro del repositorio, encontrarás la siguiente estructura de carpetas:
 
 ```
 ProyectoSRM/
-├── include/          # (YA EXISTE) Contiene todos los archivos .h
+├── include/          # (Crealo) contendra todos los archivos .h
 ├── src/              # (YA EXISTE) Contiene todos los archivos .cpp
 ├── assets/           # (YA EXISTE) Para recursos como la base de datos
 ├── CMakeLists.txt    # (YA EXISTE) Archivo principal de configuración
@@ -69,10 +68,7 @@ ProyectoSRM/
 └── .gitignore
 ```
 
-- **Carpeta `include/`**: Esta carpeta **ya existe** en el repositorio y contiene los archivos de cabecera (`.h`). **No necesitas crearla tú.** Contiene el código necesario para que el proyecto compile.
 - **Carpeta `build/`**: Esta carpeta **no está en el repositorio**. Se crea durante el proceso de compilación y contendrá todos los archivos generados (objetos, ejecutable, etc.). **Tú la crearás en el siguiente paso.**
-
-> **Nota sobre el include**: El repositorio ya incluye `include/` porque es parte del código fuente. No debes crearla, solo asegurarte de que esté presente. La carpeta `build/` sí debes crearla y nunca subirla al repositorio (está en `.gitignore`).
 
 ---
 
@@ -118,10 +114,10 @@ Una vez compilado, el ejecutable se encontrará dentro de la carpeta `build/`.
 
 ```bash
 # En Linux (el ejecutable se llama 'reproductor')
-./reproductor
+./ProyectoSRM
 
 # En Windows (el ejecutable podría llamarse 'reproductor.exe')
-./reproductor.exe
+./ProyectoSRM.exe
 ```
 
 ---
