@@ -1,13 +1,9 @@
-## 📝 Guía de Instalación y Compilación para el ProyectoSRM
-
-Esta guía te llevará paso a paso desde la instalación de las herramientas necesarias hasta la ejecución del programa, tanto en Windows como en Linux.
----
-
-### 1. 📋 Instalación de Herramientas Necesarias (Requisitos)
+# 📝 Guía de Instalación y Compilación para el ProyectoSRM
+## 1. 📋 Instalación de Herramientas Necesarias (Requisitos)
 
 Antes de clonar el repositorio, asegúrate de tener instalado el siguiente software en tu sistema.
 
-#### 🐧 Linux (Ubuntu/Debian/Lubuntu)
+### 🐧 Linux (Ubuntu/Debian/Lubuntu)
 
 Abre una terminal y ejecuta el siguiente comando para instalar todo lo necesario:
 
@@ -21,7 +17,7 @@ sudo apt install git build-essential cmake libsqlite3-dev
 - **`cmake`**: El sistema de construcción que usamos para generar los archivos de compilación.
 - **`libsqlite3-dev`**: La librería de desarrollo de SQLite3.
 
-#### 🪟 Windows
+### 🪟 Windows
 
 1. **Git**: Descarga e instala Git desde [git-scm.com](https://git-scm.com/download/win). Durante la instalación, asegúrate de seleccionar la opción para usar Git desde la línea de comandos.
 
@@ -41,7 +37,7 @@ sudo apt install git build-essential cmake libsqlite3-dev
 
 ---
 
-### 2. 🔽 Clonar el Repositorio
+## 2. 🔽 Clonar el Repositorio
 
 Abre tu terminal (Linux) o la terminal de MSYS2 (Windows) y navega a la carpeta donde quieras descargar el proyecto.
 
@@ -53,7 +49,7 @@ cd ProyectoSRM
 
 ---
 
-### 3. 📁 Estructura del Proyecto: Carpetas `include` y `build`
+## 3. 📁 Estructura del Proyecto: Carpetas `include` y `build`
 
 Dentro del repositorio, encontrarás la siguiente estructura de carpetas:
 
@@ -71,7 +67,7 @@ ProyectoSRM/
 
 ---
 
-### 4. 🛠️ Proceso de Compilación
+## 4. 🛠️ Proceso de Compilación
 
 Este es el proceso para compilar el proyecto por primera vez.
 
@@ -123,7 +119,7 @@ Una vez compilado, el ejecutable se encontrará dentro de la carpeta `build/`.
 ---
 
 # 🚀 Flujo de Trabajo Estándar
-# Paso 1: Verificar el estado actual
+## Paso 1: Verificar el estado actual
 ```
 # Ver qué archivos han cambiado
 git status
@@ -131,7 +127,7 @@ git status
 # Ver los cambios en detalle (opcional)
 git diff
 ```
-# Paso 2: Bajar los cambios del repositorio remoto
+## Paso 2: Bajar los cambios del repositorio remoto
 ```
 # Descargar y fusionar los cambios de otros
 git pull origin main
@@ -144,7 +140,7 @@ Git te avisará. Debes resolverlos manualmente editando los archivos.
 
 Luego, haz git add y git commit para finalizar la fusión.
 
-# Paso 3: Preparar tus cambios para subir
+## Paso 3: Preparar tus cambios para subir
 ```
 # Agregar archivos específicos
 git add src/main.cpp
@@ -156,7 +152,7 @@ git add
 # Verificar qué se agregó
 git status
 ```
-# Paso 4: Guardar los cambios localmente (commit)
+## Paso 4: Guardar los cambios localmente (commit)
 ```
 # Hacer commit con un mensaje descriptivo
 git commit -m "feat: agregar función de búsqueda de canciones"
@@ -178,7 +174,7 @@ Reglas para mensajes de commit:
 
 + ✅ test: Añadir o modificar pruebas
 
-# Paso 5: Subir cambios al repositorio remoto
+## Paso 5: Subir cambios al repositorio remoto
 ```
 # Subir los commits a la rama actual
 git push origin main
@@ -187,7 +183,7 @@ git push origin main
 git push origin develop
 ```
 
-# Ejemplo Completo: Comienzo
+## Ejemplo Completo: Comienzo
 ```
 #Comienzo del día: Bajar cambios
 cd /ruta/a/tu/proyecto/ProyectoSRM
@@ -198,7 +194,7 @@ git status
 # 2. Bajar cambios de otros
 git pull origin main
 ```
-# Durante el día: Trabajar en el código
+## Durante el día: Trabajar en el código
 ```
 # 3. Modificar archivos (ej. src/main.cpp)
 # ... editas el código ...
