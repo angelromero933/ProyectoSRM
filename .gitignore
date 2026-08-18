@@ -3,12 +3,6 @@ build/
 cmake-build-*/
 out/
 
-# Archivos de base de datos
-*.db
-*.db-journal
-*.sqlite
-*.sqlite3
-
 # Archivos compilados
 *.o
 *.obj
