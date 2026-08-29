@@ -1,91 +1,77 @@
 #include <iostream>
 #include <sqlite3.h>
+#include "ManagerDB.h"
 
 using namespace std;
 
-int main() {
-    // 1. Abrir la conexión con la base de datos
-    sqlite3* db;
-    int rc = sqlite3_open("./assets/SRM.db", &db);//aca agregale el punto asi sabe donde esta tu archivo
-    
-    if (rc != SQLITE_OK) {
-        cerr << "Cannot open database: " << sqlite3_errmsg(db) << endl;
-        return rc;
-    }
+int main(int argc, char *argv[]) {
+	int resp = 0, respu2 = 0;
+	ManagerDB db("../assets/SRM.db");
+	
+	db.Init();	
+	
+	do{
+		cout << "\n\033[1;34m<--- Programa Simulador de Reproductor de Musica --->\033[0m" << endl;
+		cout<<"\033[1;34m1. Listar Canciones\033[0m"<<endl;
+		cout<<"\033[1;34m2. Agregar Cancion\033[0m"<<endl;
+		cout<<"\033[1;34m3. Actualizar Cancion\033[0m"<<endl;
+		cout<<"\033[1;34m4. Borrar Cancion\033[0m"<<endl;
+		cout<<"\033[1;34m5. Listar playlists\033[0m"<<endl;
+		cout<<"\033[1;34m6. Salir\033[0m"<<endl;
+		
+		cout<<"\nIngrese valor de opcion, 1-6: ";
+		cin>>resp;
+		switch (resp){ 
+			case 1:{ 
+				cout<<"\n1: Listar Canciones "<<endl;
+				db.Read();
+				break;
+			}
+			case 2:{ 
+				cout<<"\n2: Agregar Cancion"<<endl;
+				Cancion aux;
+				aux.IngresarNombre();
+				aux.IngresarNombreAlbum();
+				aux.IngresarNombreArtista();
+				aux.IngresarLanzamiento();
+				aux.IngresarDuracion();
+				aux.IngresarUrl();
 
-    // 2. Crear la tabla 'cancion' con la nueva estructura
-    const char* createTableQuery = 
-        "CREATE TABLE IF NOT EXISTS cancion ("
-        "id INTEGER PRIMARY KEY, "
-        "nombre TEXT, "
-        "album TEXT, "
-        "artista TEXT, "
-        "duracion REAL, " // FLOAT se almacena como REAL en SQLite
-        "lanzamiento INTEGER, "
-        "url TEXT);";
-        
-    rc = sqlite3_exec(db, createTableQuery, 0, 0, 0);
-    if (rc != SQLITE_OK) {
-        cerr << "Cannot create table: " << sqlite3_errmsg(db) << endl;
-        sqlite3_close(db);
-        return rc;
-    }
+				db.Add(aux);
 
-    // 3. Insertar un dato de ejemplo estructurado
-    const char* insertQuery = 
-        "INSERT OR IGNORE INTO cancion (id, nombre, album, artista, duracion, lanzamiento, url) VALUES "
-        "(1, 'Hell''s Coming with me', 'Sencillo', 'Poor Man''s Poison', 3.56, 2019, 'https://youtu.be/K4dDdhI1OsQ?si=wIC4qOnQ8IxDqcUn'), "
-        "(2, 'What Is Love', 'The Album', 'Haddaway', 4.00, 1993, 'https://youtu.be/HEXWRTEbj1I?si=lo7DqNXCJIzk7bC0'), "
-        "(3, 'I Love It', 'Icona Pop', 'Charli XCX', 2.59, 2012, 'https://youtu.be/UxxajLWwzqY?si=34qGZ62GnEeeMnUb'), "
-        "(4, 'Puto', '¿Donde jugaran las niñas?', 'Molotov', 2.07, 1997, 'https://youtu.be/CzEbm7yup7g?si=4mh72NsNsSjT5Ad8'), "
-        "(5, 'Bohemian Rhapsody', 'A Night at the Opera', 'Queen', 5.55, 1975, 'https://www.youtube.com/watch?v=fJ9rUzIMcZQ');";
+				break;
+			}
+			case 3:{ 
+				cout<<"\n3: Actualizar Cancion"<<endl;
+				
+				break;
+			}
+			case 4:{
+				cout<<"\n4: Borrar Cancion"<<endl;
+				
+				break;
+			}
+			case 5:{ 
+				cout<<"\n5: Listar playlists"<<endl;
+				break;
+			}
+			case 6:{
+				cout<<"\n6: Salir ";
+				exit(0);
+				break;
+			}
+			default:{
+				cout<<"\033[31mNumero fuera de rango, <0 o >6\033[0m"<<endl;
+			}
+		}
+		cout<<"\n\033[32mDesea realizar otra operacion?: 0 para Salir, cualquier tecla para quedarse: \033[0m";
+		cin>>respu2;
+		system("clear");
+	} while(respu2 != 0);
+	
+	cout<<"\033[32m<--- Programa Terminado --->\033[0m"<<endl;
+	
+	
 
-    rc = sqlite3_exec(db, insertQuery, 0, 0, 0);
-    if (rc != SQLITE_OK) {
-        cerr << "Cannot insert data: " << sqlite3_errmsg(db) << endl;
-        sqlite3_close(db);
-        return rc;
-    }
-
-    // 4. Consultar datos de la tabla cancion
-    const char* selectQuery = "SELECT * FROM cancion;";
-    sqlite3_stmt* stmt;
-    rc = sqlite3_prepare_v2(db, selectQuery, -1, &stmt, 0);
-    if (rc != SQLITE_OK) {
-        cerr << "Cannot prepare query: " << sqlite3_errmsg(db) << endl;
-        sqlite3_close(db);
-        return rc;
-    }
-
-    int row_count = 0; 
-
-    // 5. Iterar a través de las canciones y extraer cada columna por su tipo
-    while (sqlite3_step(stmt) == SQLITE_ROW) {
-        int id = sqlite3_column_int(stmt, 0);
-        const unsigned char* nombre = sqlite3_column_text(stmt, 1);
-        const unsigned char* album = sqlite3_column_text(stmt, 2);
-        const unsigned char* artista = sqlite3_column_text(stmt, 3);
-        double duracion = sqlite3_column_double(stmt, 4); // Extrae el float/real
-        int lanzamiento = sqlite3_column_int(stmt, 5);
-        const unsigned char* url = sqlite3_column_text(stmt, 6);
-        
-        // Mostrar los datos en consola
-        cout << "ID: " << id 
-             << " | Nombre: " << nombre 
-             << " | Álbum: " << album 
-             << " | Artista: " << artista 
-             << " | Duración: " << duracion << " min"
-             << " | Año: " << lanzamiento 
-             << " | URL: " << url << endl;
-        
-        row_count++; 
-    }
-
-    cout << "Hay " << row_count << " cancion/es" << endl; 
-
-    // 6. Liberar recursos
-    sqlite3_finalize(stmt);
-    sqlite3_close(db);
-    
-    return 0;
+	return 0;
 }
