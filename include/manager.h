@@ -1,12 +1,11 @@
 #pragma once
 #include <iostream>
 #include <string>
-#include <limits>  // ✅ Para numeric_limits
 
 using namespace std;
 
 class Cancion {
-public:
+private:
     int m_id;
     string m_nombre;
     string m_album;
@@ -14,38 +13,14 @@ public:
     double m_duracion;
     int m_lanzamiento;
     string m_url;
-    
-    // Constructor parametrizado
-    Cancion(int _id, string _nombre, string _album, string _artista, 
-            double _duracion, int _lanzamiento, string _url) {
-        m_id = _id;
-        m_nombre = _nombre;
-        m_album = _album;
-        m_artista = _artista;
-        m_duracion = _duracion;
-        m_lanzamiento = _lanzamiento;
-        m_url = _url;
-    }
+public:    
+    Cancion(int _id, string _nombre, string _album, string _artista, double _duracion, int _lanzamiento, string _url)
+    :m_id(_id),m_nombre(_nombre), m_album(_album), m_artista(_artista),m_duracion(_duracion), m_lanzamiento(_lanzamiento), m_url(_url) {    }
 
-    Cancion() {
-        m_id = 0;
-        m_nombre = "";
-        m_album = "";
-        m_artista = "";
-        m_duracion = 0;
-        m_lanzamiento = 0;
-        m_url = "";
-    }
+    Cancion():m_id(0),m_nombre(""), m_album(""), m_artista(""),m_duracion(0.0), m_lanzamiento(0), m_url("") {    }
     
-    // Función auxiliar para limpiar buffer
-    void limpiarBuffer() {
-        cin.clear();
-        cin.ignore(numeric_limits<streamsize>::max(), '\n');
-    }
-   
     void IngresarNombre() {
         cout << "Ingrese Nombre de la Cancion: ";
-        limpiarBuffer();
         getline(cin, m_nombre);
     }
     
@@ -60,24 +35,22 @@ public:
     }
 
     void IngresarDuracion() {
-        cout << "Ingrese Duracion de la cancion (minutos): ";
+        cout << "Ingrese Duracion de la cancion (ejemplo 3.30): ";
         string entrada;
-        getline(cin, entrada);
-        try {
-            m_duracion = stod(entrada);
-        } catch (...) {
-            cout << "Entrada inválida, usando 0" << endl;
-            m_duracion = 0;
+        if(getline(cin, entrada)){
+             m_duracion = stod(entrada);
+        }else{
+            cout << "Entrada inválida, usando 0.0" << endl;
+            m_duracion = 0.0;
         }
     }
 
     void IngresarLanzamiento() {
         cout << "Ingrese Año de lanzamiento: ";
         string entrada;
-        getline(cin, entrada);
-        try {
-            m_lanzamiento = stoi(entrada);
-        } catch (...) {
+        if(getline(cin, entrada)){
+             m_lanzamiento = stoi(entrada);
+        }else{
             cout << "Entrada inválida, usando 0" << endl;
             m_lanzamiento = 0;
         }
@@ -88,26 +61,31 @@ public:
         getline(cin, m_url);
     }
 
+    void setId(int i){ m_id = i;}
+    void setNombre(string _nombre){ m_nombre = _nombre; }
+    void setAlbum(string _album){ m_album = _album; }
+    void setArtista(string _artista){ m_artista = _artista; }
+    void setDuracion(double _duracion){ m_duracion = _duracion; }
+    void setLanzamiento(int _lanzamiento){ m_lanzamiento = _lanzamiento; }
+    void setUrl(string _url){ m_url = _url; }
 
-    int VerId() { return m_id; }
-    string VerNombre() { return m_nombre; }
-    string VerAlbum() { return m_album; }
-    string VerArtista() { return m_artista; }
-    double VerDuracion() { return m_duracion; }
-    int VerLanzamiento() { return m_lanzamiento; } 
-    string VerUrl() { return m_url; }
+    int VerId()const { return m_id; }
+    string VerNombre()const { return m_nombre; }
+    string VerAlbum()const { return m_album; }
+    string VerArtista()const { return m_artista; }
+    double VerDuracion()const { return m_duracion; }
+    int VerLanzamiento()const { return m_lanzamiento; } 
+    string VerUrl()const { return m_url; }
 
     ~Cancion() {}
 };
 
-// Clase Nodo (Lista Doblemente Enlazada)
 class Nodo_cancion {
 public:
     Cancion dato;
     Nodo_cancion* siguiente;
     Nodo_cancion* atras;
     
-    // Constructor
     Nodo_cancion(Cancion &c) {
         dato = c;
         siguiente = nullptr;
@@ -115,7 +93,6 @@ public:
     }
 };
 
-// Clase Playlist
 class Playlist {
 public:
     Nodo_cancion* cabeza = nullptr; // Donde comienza la lista
@@ -158,9 +135,9 @@ public:
         }
         
         while (temporal != nullptr) {
-            cout << contador << ". " << temporal->dato.m_nombre 
-                 << " - " << temporal->dato.m_artista 
-                 << " (" << temporal->dato.m_duracion << " min)" << endl;
+            cout << contador << ". " << temporal->dato.VerNombre() 
+                 << " - " << temporal->dato.VerArtista() 
+                 << " (" << temporal->dato.VerDuracion() << " min)" << endl;
             temporal = temporal->siguiente;
             contador++;
         }
