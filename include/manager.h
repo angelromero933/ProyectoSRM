@@ -76,6 +76,7 @@ public:
     double VerDuracion()const { return m_duracion; }
     int VerLanzamiento()const { return m_lanzamiento; } 
     string VerUrl()const { return m_url; }
+    
 
     ~Cancion() {}
 };
@@ -91,6 +92,7 @@ public:
         siguiente = nullptr;
         atras = nullptr;
     }
+    ~Nodo_cancion(){}
 };
 
 class Playlist {
@@ -99,6 +101,10 @@ public:
     Nodo_cancion* cola = nullptr;   // Donde termina
     Nodo_cancion* actual = nullptr; // La canción actual
     
+    ~Playlist(){
+        Limpiar_lista();
+    }
+
     void Agregar_cancion(Cancion c) {
         auto* nuevo = new Nodo_cancion(c);
         
@@ -142,6 +148,33 @@ public:
             contador++;
         }
     }
+
+    void Limpiar_lista() {
+        Nodo_cancion* actual_nodo = cabeza;
+        
+        // Si la lista ya está vacía, no hacemos nada
+        if (cabeza == nullptr) {
+            return;
+        }
+
+        // Si tu lista es circular, rompemos el ciclo para que no sea infinita
+        if (cola != nullptr) {
+            cola->siguiente = nullptr;
+        }
+
+        // Recorremos la lista para borrar cada nodo
+        while (actual_nodo != nullptr) {
+            Nodo_cancion* siguiente_nodo = actual_nodo->siguiente; // Guardamos el que sigue
+            delete actual_nodo;                                    // Borramos el actual
+            actual_nodo = siguiente_nodo;                          // Avanzamos al siguiente
+        }
+
+        // Dejamos todos los punteros en el inicio (vacíos)
+        cabeza = nullptr;
+        cola = nullptr;
+        actual = nullptr;
+    }
+
     
     Cancion* ObtenerActual() {
         if (actual != nullptr) {
