@@ -3,13 +3,8 @@
 #include <limits>
 #include "ManagerDB.h"
 
-using namespace std;
-
-// Función auxiliar en main para limpiar el buffer de lectura de cin, usamos la q esta en el ManagerDb
-/*void limpiarBufferMain() {
-    cin.clear();
-    cin.ignore(numeric_limits<streamsize>::max(), '\n');
-}*/
+using std::cout;
+using std::endl;
 
 int main(int argc, char *argv[]) {
     int opcionCrud = 0;
@@ -30,6 +25,7 @@ int main(int argc, char *argv[]) {
         cout << "| [3]. Actualizar Cancion                     |" << endl;
         cout << "| [4]. Borrar Cancion                         |" << endl;
         cout << "| [5]. Listar Playlist                        |" << endl;
+        cout << "| [6]. Escuchar Cancion                       |" << endl;
         cout << "+---------------------------------------------+" << endl;
         cout << "| [0]. Salir                                  |" << endl;
         cout << "+---------------------------------------------+" << endl;
@@ -37,7 +33,8 @@ int main(int argc, char *argv[]) {
         cout << "\nIngrese valor de opcion, 1-6: ";
         cin >> opcionCrud;
         db.limpiarBuffer();
-
+        opcionCrud = db.ValidarRango(opcionCrud, 0, 6);
+        db.limpiarBuffer();
         switch (opcionCrud) { 
             case 1: { 
                 db.Read(); // Asegura datos frescos
@@ -62,6 +59,7 @@ int main(int argc, char *argv[]) {
                 db.Read();
                 db.ListarCanciones();
                 int id;
+                id = db.ValidarRango(db.ValidarEntero(id), 1, 7);
                 cout << "\nIngrese id de cancion a Actualizar: "; 
                 cin >> id;
                 db.limpiarBuffer();
@@ -78,7 +76,7 @@ int main(int argc, char *argv[]) {
                 if (cin.fail()) {
                     id = -1; // Forzamos un valor inválido para activar el validador
                 } else {
-                    cin.ignore(numeric_limits<streamsize>::max(), '\n');// Si ingresó un número bien, limpiamos el ENTER sobrante del buffer
+                    cin.ignore(numeric_limits<streamsize>::max(), '\n');
                 }
                 db.Delete(db.ValidarEntero(id));
                 break;
@@ -88,12 +86,28 @@ int main(int argc, char *argv[]) {
                 db.ListarPlaylist();
                 break;
             }
+            case 6: {
+                cout << "6: Escuchar Cancion\n" << endl;
+                db.Read();
+                db.ListarCanciones();
+                int id;
+                cout << "\nIngrese id de cancion a escuchar: "; 
+                cin >> id;
+                if (cin.fail()) {
+                    id = -1; // Forzamos un valor inválido para activar el validador
+                } else {
+                    cin.ignore(numeric_limits<streamsize>::max(), '\n');// Si ingresó un número bien, limpiamos el ENTER sobrante del buffer
+                }
+                db.EscucharCancion(db.ValidarEntero(id));
+                
+                break;
+            }
             case 0: {
                 cout << "\nSaliendo del programa..." << endl;
                 break;
             }
             default: {
-                cout << "\nOpcion invalida. Debe ser un numero entre 0 y 5." << endl;
+                cout << "\nOpcion invalida. Debe ser un numero entre 0 y 5" << endl;
                 break;
             }
         }

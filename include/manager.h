@@ -18,7 +18,76 @@ public:
     :m_id(_id),m_nombre(_nombre), m_album(_album), m_artista(_artista),m_duracion(_duracion), m_lanzamiento(_lanzamiento), m_url(_url) {    }
 
     Cancion():m_id(0),m_nombre(""), m_album(""), m_artista(""),m_duracion(0.0), m_lanzamiento(0), m_url("") {    }
-    
+    void limpiarBuffer() {
+            cin.clear();
+            cin.ignore(10000, '\n');
+    }
+    int ValidarEntero(int i) {
+        string cadena = to_string(i);
+        bool esValido;
+        bool primeraVez = true;
+        
+        do {
+            if (!primeraVez) {
+                limpiarBuffer();
+                cout << "   Ingrese un valor valido: ";
+                getline(cin, cadena);
+            }
+            
+            esValido = true;
+            if (cadena.empty()) {
+                esValido = false;
+            } else {
+                for (auto c : cadena) {
+                    if (c >= '0' && c <= '9') { continue; }
+                    esValido = false; // Falla si encuentra puntos, letras o espacios
+                    break;
+                }
+            }
+            primeraVez = false;
+        } while (!esValido); 
+        
+        return stoi(cadena);
+    }
+
+    int ValidarRango(int i, int r1, int r2) {
+        if (i >= r1 && i <= r2) {
+            limpiarBuffer();
+            return i;
+        } else {
+            do {
+                if (cin.fail()) {
+                    limpiarBuffer();
+                }
+                cout << " Ingrese un nro valido: ";
+                cin >> i;
+            } while (!(i >= r1 && i <= r2) || cin.fail());
+        }
+        limpiarBuffer();
+        return i;
+    }
+    double ValidarRangoDouble(double i, double r1, double r2){
+        if (i >= r1 && i <= r2) {
+            limpiarBuffer();
+            return i;
+        } else {
+            do {
+                if (cin.fail()) {
+                    cin.clear();
+                    cin.ignore(10000, '\n');
+                }
+                cout << " Ingrese un nro valido: ";
+                cin >> i;
+            } while (!(i >= r1 && i <= r2) || cin.fail());
+        }
+        limpiarBuffer();
+        return i;
+    }
+
+    double ValidarDouble(double i){
+        return i;
+    }
+
     void IngresarNombre() {
         cout << "Ingrese Nombre de la Cancion: ";
         getline(cin, m_nombre);
@@ -36,23 +105,21 @@ public:
 
     void IngresarDuracion() {
         cout << "Ingrese Duracion de la cancion (ejemplo 3.30): ";
-        string entrada;
-        if(getline(cin, entrada)){
-             m_duracion = stod(entrada);
+        double entrada;
+        if(cin>>entrada){
+            m_duracion = ValidarRangoDouble(ValidarDouble(entrada), 0.30,10.0);
         }else{
-            cout << "Entrada inválida, usando 0.0" << endl;
-            m_duracion = 0.0;
+            m_duracion = ValidarRangoDouble(-1.0, 0.30,10.0);
         }
     }
 
     void IngresarLanzamiento() {
         cout << "Ingrese Año de lanzamiento: ";
-        string entrada;
-        if(getline(cin, entrada)){
-             m_lanzamiento = stoi(entrada);
+        int entrada;
+        if(cin>>entrada){
+            m_lanzamiento = ValidarRango(ValidarEntero(entrada), 1900, 2026);
         }else{
-            cout << "Entrada inválida, usando 0" << endl;
-            m_lanzamiento = 0;
+            m_lanzamiento = ValidarRango(-1, 1900, 2026);
         }
     }
 

@@ -1,6 +1,6 @@
 #include "ManagerDB.h"
 #include <limits> 
-
+#include "manager.h"
 ManagerDB::ManagerDB(const string &direccion) : m_direccion(direccion), m_db(nullptr), m_conectado(false){}
 
 ManagerDB::~ManagerDB(){
@@ -334,3 +334,21 @@ int ManagerDB::ValidarRango(int i, int r1, int r2) {
     }
     return i;
 }
+
+void ManagerDB:: EscucharCancion(int i){
+        Cancion* cancionEncontrada = nullptr;
+        
+        for(auto c : m_canciones){
+            if(c->VerId() == i){
+                cancionEncontrada = c;
+                break; 
+            }
+        }
+        if(cancionEncontrada == nullptr){
+            cout << "\nNo existe ninguna cancion con el ID: " << i << endl;
+            return;
+        }
+        string medio = "brave-browser-stable"; //nombre navefador,"firefox","microsoft-edge"
+        string cod = medio + " --new-tab " + cancionEncontrada->VerUrl() + "&";
+        system(cod.c_str());    
+    }

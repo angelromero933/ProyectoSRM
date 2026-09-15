@@ -6,6 +6,7 @@
 #include <string>
 #include <sqlite3.h>
 #include "manager.h"
+
 using namespace std;
 
 class ManagerDB {
@@ -14,7 +15,7 @@ private:
     sqlite3* m_db;
     bool m_conectado;
     vector<Cancion*> m_canciones;
-    Playlist m_miLista; // Requiere que Playlist.h esté incluido arriba
+    Playlist m_miLista;
 public:
     ManagerDB(const string &direccion);
     ~ManagerDB();
@@ -32,5 +33,7 @@ public:
     int ValidarEntero(int i);
     int ValidarRango(int i, int r1, int r2);
     Cancion* GetCancion(int i){ return m_canciones[i]; }
+        
+    void EscucharCancion(int i);
 };
 #endif
