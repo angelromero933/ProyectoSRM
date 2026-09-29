@@ -2,9 +2,9 @@
 #include <sqlite3.h>
 #include <limits>
 #include "ManagerDB.h"
+#include "manager.h"
 
-using std::cout;
-using std::endl;
+using namespace std;
 
 int main(int argc, char *argv[]) {
     int opcionCrud = 0;
@@ -24,7 +24,7 @@ int main(int argc, char *argv[]) {
         cout << "| [2]. Agregar Cancion                        |" << endl;
         cout << "| [3]. Actualizar Cancion                     |" << endl;
         cout << "| [4]. Borrar Cancion                         |" << endl;
-        cout << "| [5]. Listar Playlist                        |" << endl;
+        cout << "| [5]. Listar Playlists                       |" << endl;
         cout << "| [6]. Escuchar Cancion                       |" << endl;
         cout << "+---------------------------------------------+" << endl;
         cout << "| [0]. Salir                                  |" << endl;
@@ -32,12 +32,11 @@ int main(int argc, char *argv[]) {
         
         cout << "\nIngrese valor de opcion, 1-6: ";
         cin >> opcionCrud;
-        db.limpiarBuffer();
-        opcionCrud = db.ValidarRango(opcionCrud, 0, 6);
-        db.limpiarBuffer();
+        limpiarBuffer();
+        opcionCrud = ValidarRango(opcionCrud, 0, 6);
         switch (opcionCrud) { 
             case 1: { 
-                db.Read(); // Asegura datos frescos
+                db.Read();
                 db.ListarCanciones();
                 break;
             }
@@ -59,10 +58,10 @@ int main(int argc, char *argv[]) {
                 db.Read();
                 db.ListarCanciones();
                 int id;
-                id = db.ValidarRango(db.ValidarEntero(id), 1, 7);
                 cout << "\nIngrese id de cancion a Actualizar: "; 
                 cin >> id;
-                db.limpiarBuffer();
+                id = ValidarEntero(id);
+                limpiarBuffer();
                 db.Update(id);
                 break;
             }
@@ -78,7 +77,7 @@ int main(int argc, char *argv[]) {
                 } else {
                     cin.ignore(numeric_limits<streamsize>::max(), '\n');
                 }
-                db.Delete(db.ValidarEntero(id));
+                db.Delete( ValidarEntero(id) );
                 break;
             }
             case 5: {
@@ -98,7 +97,7 @@ int main(int argc, char *argv[]) {
                 } else {
                     cin.ignore(numeric_limits<streamsize>::max(), '\n');// Si ingresó un número bien, limpiamos el ENTER sobrante del buffer
                 }
-                db.EscucharCancion(db.ValidarEntero(id));
+                db.EscucharCancion( ValidarEntero(id) );
                 
                 break;
             }
