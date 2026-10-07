@@ -1,11 +1,11 @@
 #include "ManagerDB.h"
-
+#include <iomanip>
 ManagerDB::ManagerDB(const string &direccion) : m_direccion(direccion), m_db(nullptr), m_conectado(false){}
 
 ManagerDB::~ManagerDB(){
     if (m_db) {
         for(auto c : m_canciones) delete c;
-        
+        for(auto p : m_playlists) delete p;
         sqlite3_close(m_db);
         cout << "Base de datos cerrada" << endl;
     }
@@ -67,6 +67,7 @@ bool ManagerDB::Init(){
     cout << "Base de datos Conectada: " << m_direccion << endl;
     return true;
 }
+
 bool ManagerDB:: Read(){
     const char* selectQuery = "SELECT * FROM cancion;";
     sqlite3_stmt* stmt;
@@ -107,7 +108,7 @@ bool ManagerDB:: Add(Cancion &m_cancion) {
     int rc = sqlite3_prepare_v2(m_db, insertQuery, -1, &stmt, 0);
     
     if (rc != SQLITE_OK) {
-        cerr << "Cannot prepare insert statement: " << sqlite3_errmsg(m_db) << endl;
+        cerr << "Cannot prepare INSERT statement: " << sqlite3_errmsg(m_db) << endl;
         return false;
     }
 
@@ -127,13 +128,12 @@ bool ManagerDB:: Add(Cancion &m_cancion) {
     }
 
     m_cancion.setId(sqlite3_last_insert_rowid(m_db));
-    cout << "Canción agregada con ID: " << m_cancion.VerId() << endl;
+    cout << "Cancion agregada con ID: " << m_cancion.VerId() << endl;
     return true;
 }
 
 bool ManagerDB:: Update(int upd){
     bool encontro;
-    upd = ValidarRango(upd, 1, m_canciones.back()->VerId());
     int indiceActualizar = 0;
 
     for (size_t i = 0; i < m_canciones.size(); ++i) {
@@ -157,18 +157,17 @@ bool ManagerDB:: Update(int upd){
         cancionEncontrada = *GetCancion(indiceActualizar);
         
         int opcion = 0;
-        cout<<"\033[1;34m1. Cambiar Nombre\033[0m"<<endl;
-        cout<<"\033[1;34m2. Cambiar Artista\033[0m"<<endl;
-        cout<<"\033[1;34m3. Cambiar Album\033[0m"<<endl;
-        cout<<"\033[1;34m4. Cambiar Duracion\033[0m"<<endl;
-        cout<<"\033[1;34m5. Cambiar Lanzamiento\033[0m"<<endl;
-        cout<<"\033[1;34m6. Cambiar Url\033[0m"<<endl;
-        cout<<"\033[1;34m7. Cambiar Todo\033[0m"<<endl;
+        cout<<"1. Cambiar Nombre"<<endl;
+        cout<<"2. Cambiar Artista"<<endl;
+        cout<<"3. Cambiar Album"<<endl;
+        cout<<"4. Cambiar Duracion"<<endl;
+        cout<<"5. Cambiar Lanzamientom"<<endl;
+        cout<<"6. Cambiar Url"<<endl;
+        cout<<"7. Cambiar Todo"<<endl;
 
         cout<<"ingrese opcion a cambiar: ";  
-        cin>>opcion;
-        limpiarBuffer();
-        
+        opcion = ValidarEntero();
+        opcion = ValidarRango(opcion, 1, 6);
         switch(opcion){    
             case 1:{
                 cout<<"\nCambiar Nombre ...";
@@ -209,11 +208,6 @@ bool ManagerDB:: Update(int upd){
                 cancionEncontrada.IngresarLanzamiento();
                 cancionEncontrada.IngresarUrl();
                 break;
-            }
-            default:{
-                cout<<"Opcion fuera de Rango: <0 o > 7"<<endl;
-                sqlite3_finalize(stmt);
-                return false;
             }
         }
         sqlite3_bind_text(stmt, 1, cancionEncontrada.VerNombre().c_str(), -1, SQLITE_TRANSIENT);
@@ -287,33 +281,40 @@ void ManagerDB::ListarCanciones() {
 
     int i = 1;
     cout << "\n--- CANCIONES EN BASE DE DATOS ---" << endl;
+    
     for (auto c : m_canciones) {
         cout << i++ << " (ID:" << c->VerId() << ") " 
              << c->VerNombre() << " - " << c->VerArtista() 
              << " - " << c->VerAlbum() 
              << " (" << c->VerDuracion() << " min)" 
-             << " - año: " << c->VerLanzamiento()<< endl;
+             << " - anio: " << c->VerLanzamiento()<< endl;
     }
+
 }
 
 void ManagerDB::ListarPlaylist() {
     int opcion = 0;
     do{
-        cout<<"\n\033[1;34m1. Crear Playlist\033[0m"<<endl;
-        cout<<"\033[1;34m2. Eliminar Playlist\033[0m"<<endl;
-        cout<<"\033[1;34m3. Ver Playlists\033[0m"<<endl;
-        cout<<"\033[1;34m4. Cambiar nombre Playlist\033[0m"<<endl;
-        cout<<"\033[1;34m5. Agregar cancion/es a Playlist\033[0m"<<endl;
-        cout<<"\033[1;34m6. Eliminar cancion/es a Playlist\033[0m"<<endl;
-        cout<<"Ingrese opcion : ";  
-        cin>>opcion;
-        opcion = ValidarRango(opcion, 1, 6);
+        cout << "+---------------------------------------------+" << endl;
+        cout << "|                  Playlists                  |" << endl;
+        cout << "+---------------------------------------------+" << endl;
+        cout << "| [1]. Crear Playlist                         |" << endl;
+        cout << "| [2]. Eliminar Playlist                      |" << endl;
+        cout << "| [3]. Ver Playlists                          |" << endl;
+        cout << "| [4]. Cambiar Nombre Playlist                |" << endl;
+        cout << "| [5]. Agregar Cancion/es a Playlist          |" << endl;
+        cout << "| [6]. Eliminar Cancion/es a Playlist         |" << endl;
+        cout << "+---------------------------------------------+" << endl;
+        cout << "| [0]. Volver a Menu Principal                |" << endl;
+        cout << "+---------------------------------------------+" << endl;
+        cout<<"\nIngrese opcion : ";  
+        opcion = ValidarEntero();
+        opcion = ValidarRango(opcion, 0, 6);
         switch(opcion){    
             case 1:{
                 cout<<"\nCrear Playlist ...";
                 string name;
-                cout<<"\n Ingrese el nombre de la Playlist: ";
-                limpiarBuffer();
+                cout<<" \n Ingrese el nombre de la Playlist: ";
                 getline(cin, name);
                 AddPlaylist(name);
                 break;
@@ -322,7 +323,8 @@ void ManagerDB::ListarPlaylist() {
                 cout<<"\nEliminar Playlist ...";
                 int del;
                 ReadPlaylists();
-                cout<<"\n Ingrese ID para Eliminar Playlist: "; cin>>del;
+                cout<<" \n  Ingrese ID para Eliminar Playlist: "; 
+                del = ValidarEntero();
                 DeletePlaylist(del);
                 break;
             }
@@ -330,15 +332,21 @@ void ManagerDB::ListarPlaylist() {
                 cout<<"\nVer Playlists ...";
                 ReadPlaylists();
                 int id;
-                cout<<"\n Ingrese ID de Playlist para ver la lista de canciones: "; cin>>id;
+                cout<<" \n Ingrese ID de Playlist para ver su lista de canciones, o 0 para salir: "; 
+                id = ValidarEntero();
+                if(id == 0){
+                    cout<<" Saliendo de Menu Playlists.."<<endl; break;
+                } 
                 ListarCancionesDePlaylist(id);
                 break;
             }
             case 4:{
-                cout<<"\nCambiar nombre a Playlist ...";
+                cout<<"\nCambiar nombre a Playlist ..."<<endl;
                 int upd;
                 ReadPlaylists();
-                cout<<"\n Ingrese ID para Cambiar Nombre Playlist: "; cin>>upd;
+                
+                cout<<" Ingrese ID para Cambiar Nombre Playlist: ";
+                upd = ValidarEntero();
                 UpdatePlaylist(upd);
                 break;
             }
@@ -346,13 +354,14 @@ void ManagerDB::ListarPlaylist() {
                 cout<<"\nAgregar cancion/es a Playlist ...";
                 ReadPlaylists();
                 int id_playlist;
-                cout<<"\n Ingrese ID de Playlist para Agregar Cancion/es: "; cin>>id_playlist;
-                limpiarBuffer();
+                cout<<"\n Ingrese ID de Playlist para Agregar Cancion/es: "; 
+                id_playlist = ValidarEntero();
                 ListarCancionesDePlaylist(id_playlist);
                 int opcion = 0, id = 0;
                 ListarCanciones();
                 do{
-                    cout<<" Ingrese ID de cancion a Agregar a la Playlist "<< getNombrePlaylist(id_playlist)<< ": " <<endl; cin>>id;
+                    cout<<" Ingrese ID de cancion a Agregar a la Playlist "<< getNombrePlaylist(id_playlist)<< ": " <<endl;
+                    id = ValidarEntero();
                     if (id == 0) {
                         break; // Salir inmediatamente si ingresa 0
                     }
@@ -360,7 +369,7 @@ void ManagerDB::ListarPlaylist() {
                     if (cancionEncontrada != nullptr) {
                         AddCancionPlaylist( cancionEncontrada->VerId() , id_playlist);
                     } else {
-                        cout << " No existe una canción con el ID: " << id << endl;
+                        cout << " No existe una cancion con el ID: " << id << endl;
                     }
                 }while(id != 0);
                 break;
@@ -369,12 +378,13 @@ void ManagerDB::ListarPlaylist() {
                 cout<<"\nEliminar cancion/es de Playlist ...";
                 ReadPlaylists();
                 int id_playlist;
-                cout<<"\n Ingrese ID de Playlist para Eliminar Cancion/es: "; cin>>id_playlist;
-                limpiarBuffer();
+                cout<<"\n Ingrese ID de Playlist para Eliminar Cancion/es: ";
+                id_playlist = ValidarEntero();
                 ListarCancionesDePlaylist(id_playlist);
                 int opcion = 0, id = 0;
                 do{
-                    cout<<" Ingrese ID de cancion a Eliminar de la Playlist "<< getNombrePlaylist(id_playlist)<< ": " <<endl; cin>>id;
+                    cout<<" Ingrese ID de cancion a Eliminar de la Playlist "<< getNombrePlaylist(id_playlist)<< ": " <<endl;
+                    id = ValidarEntero();
                     if (id == 0) {
                         break; // Salir si ingresa 0
                     }
@@ -382,61 +392,69 @@ void ManagerDB::ListarPlaylist() {
                     if (cancionEncontrada != nullptr) {
                         DeleteCancionPlaylist( cancionEncontrada->VerId() , id_playlist);
                     } else {
-                        cout << " No existe una canciOn con el ID: " << id << endl;
+                        cout << " No existe una cancion con el ID: " << id << endl;
                     }
                 }while(id != 0);
                 break;
             }
-            default:{
-                cout<<"Opcion fuera de Rango: <0 o > 6"<<endl;
-            }
+        }
+        if (opcion != 0) {
+            cout << "   \nPresione ENTER para continuar...";
+
+            cin.get();
+            limpiarPantalla();
         }
     }while(opcion != 0);
 }
 
 void ManagerDB:: ListarCancionesDePlaylist(int id_playlist) {
-    const char* selectQuery = 
-        "SELECT c.id, c.nombre, c.album, c.artista, c.duracion, c.lanzamiento, c.url "
-        "FROM cancion c "
-        "JOIN Playlists_Canciones pc ON c.id = pc.cancion_id "
-        "WHERE pc.playlist_id = ?;";
+    Playlist *playlistsEncontrada = nullptr;
 
-    sqlite3_stmt* stmt;
-    int rc = sqlite3_prepare_v2(m_db, selectQuery, -1, &stmt, 0);
-    if (rc != SQLITE_OK) {
-        cerr << "E R R O R: preparando SELECT para playlist: " << sqlite3_errmsg(m_db) << endl;
+    for (auto p : m_playlists){
+        if (p->getId() == id_playlist){
+            playlistsEncontrada = p;
+            break;
+        }
+    }
+    if (playlistsEncontrada == nullptr){
+        cout << "\nNo existe ninguna cancion con el ID: " << id_playlist << endl;
         return;
+    }else{
+        const char* selectQuery = 
+            "SELECT c.id, c.nombre, c.album, c.artista, c.duracion, c.lanzamiento, c.url "
+            "FROM cancion c "
+            "JOIN Playlists_Canciones pc ON c.id = pc.cancion_id "
+            "WHERE pc.playlist_id = ?;";
+
+        sqlite3_stmt* stmt;
+        int rc = sqlite3_prepare_v2(m_db, selectQuery, -1, &stmt, 0);
+        if (rc != SQLITE_OK) {
+            cerr << "E R R O R: preparando SELECT para playlist: " << sqlite3_errmsg(m_db) << endl;
+            return;
+        }
+
+        sqlite3_bind_int(stmt, 1, id_playlist);
+
+        cout << "\n--- CANCIONES EN LA PLAYLIST (ID: " << id_playlist << ") ---" << endl;
+        int i = 1;
+
+        while (sqlite3_step(stmt) == SQLITE_ROW) {
+            int id = sqlite3_column_int(stmt, 0);
+            string nombre = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 1));
+            string album = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 2));
+            string artista = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 3));
+            double duracion = sqlite3_column_double(stmt, 4);
+            int lanzamiento = sqlite3_column_int(stmt, 5);
+            string url = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 6));
+            
+            cout << i++ << " (ID:" << id << ") " 
+                << nombre << " - " << artista 
+                << " - " << album 
+                << " (" << duracion << " min)" 
+                << " - anio: " << lanzamiento << endl;
+        }
+        sqlite3_finalize(stmt);
     }
-
-    // Vincular el ID de la playlist ingresado por el usuario
-    sqlite3_bind_int(stmt, 1, id_playlist);
-
-    cout << "\n--- CANCIONES EN LA PLAYLIST (ID: " << id_playlist << ") ---" << endl;
-    int i = 1;
-    bool hayCanciones = false;
-
-    while (sqlite3_step(stmt) == SQLITE_ROW) {
-        hayCanciones = true;
-        int id = sqlite3_column_int(stmt, 0);
-        string nombre = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 1));
-        string album = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 2));
-        string artista = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 3));
-        double duracion = sqlite3_column_double(stmt, 4);
-        int lanzamiento = sqlite3_column_int(stmt, 5);
-        string url = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 6));
-        
-        cout << i++ << " (ID:" << id << ") " 
-             << nombre << " - " << artista 
-             << " - " << album 
-             << " (" << duracion << " min)" 
-             << " - año: " << lanzamiento << endl;
-    }
-
-    if (!hayCanciones) {
-        cout << "   (La playlist está vacía o el ID no existe)" << endl;
-    }
-
-    sqlite3_finalize(stmt);
 }
 
 void ManagerDB:: EscucharCancion(int i){
@@ -447,16 +465,21 @@ void ManagerDB:: EscucharCancion(int i){
             cancionEncontrada = c;
             break;
         }
-    }if (cancionEncontrada == nullptr){
-        cout << "\nNo existe ninguna cancion con el ID: " << i << endl;
-        return;
     }
-    string medio = "brave-browser-stable"; // nombre navefador,"firefox","microsoft-edge"
+    if (cancionEncontrada == nullptr){
+        cout << "\nNo existe ninguna cancion con el ID: " << i << endl;
+        return ;
+    }
+    string medio = "start msedge"; // nombre navefador,"firefox","start msedge->microsoft-edge"
     string cod = medio + " --new-tab " + cancionEncontrada->VerUrl() + "&";
     system(cod.c_str());
 }
 
 bool ManagerDB:: ReadPlaylists(){
+    for (auto p : m_playlists){
+        delete p;
+    } 
+    m_playlists.clear();
     cantPlaylists = 0;
     const char* selectQuery = "SELECT * FROM Playlists;";
     sqlite3_stmt* stmt;
@@ -470,12 +493,13 @@ bool ManagerDB:: ReadPlaylists(){
     while (sqlite3_step(stmt) == SQLITE_ROW) {
         int id = sqlite3_column_int(stmt, 0);
         string nombre = (char*)sqlite3_column_text(stmt, 1);
+
+        Playlist* p = new Playlist(id, nombre);
+        m_playlists.push_back(p);
         cantPlaylists++;
         cout<<"(ID: "<< id <<") - "<< nombre <<endl;
     }
-    cout<<endl;
     sqlite3_finalize(stmt);
-
     return true;
 }
 
@@ -488,7 +512,7 @@ bool ManagerDB:: AddPlaylist(const string &name){
     int rc = sqlite3_prepare_v2(m_db, insertQuery, -1, &stmt, 0);
     
     if (rc != SQLITE_OK) {
-        cerr << "Cannot prepare insert statement: " << sqlite3_errmsg(m_db) << endl;
+        cerr << "E R R O R:  preparando UPDATE: " << sqlite3_errmsg(m_db) << endl;
         return false;
     }
 
@@ -498,7 +522,7 @@ bool ManagerDB:: AddPlaylist(const string &name){
     sqlite3_finalize(stmt);
 
     if (rc != SQLITE_DONE) {
-        cerr << "Cannot insert data: " << sqlite3_errmsg(m_db) << endl;
+        cerr << "No se logro Insertar la playlist: " << sqlite3_errmsg(m_db) << endl;
         return false;
     }
     cout << "Playlist agregada" << endl;
@@ -507,41 +531,58 @@ bool ManagerDB:: AddPlaylist(const string &name){
 }
 
 bool ManagerDB:: UpdatePlaylist(int id_playlist){
-    id_playlist = ValidarRango(id_playlist, 1, cantPlaylists );
+    Playlist *playlistsEncontrada = nullptr;
 
-    const char *selectQuery = "UPDATE Playlists SET nombre = ? WHERE id = ?;";
-    sqlite3_stmt *stmt;
-
-    int rc = sqlite3_prepare_v2(m_db, selectQuery, -1, &stmt, 0);
-    if (rc != SQLITE_OK){
-        cerr << "E R R O R:  preparando SET: " << sqlite3_errmsg(m_db) << endl;
-        return false;
+    for (auto p : m_playlists){
+        if (p->getId() == id_playlist){
+            playlistsEncontrada = p;
+            break;
+        }
     }
-    limpiarBuffer();
-    string name = "";
-    cout<<" Ingrese nombre nuevo: ";
-    getline(cin, name);
-
-    sqlite3_bind_text(stmt, 1, name.c_str(), -1, SQLITE_TRANSIENT);
-    sqlite3_bind_int(stmt, 2, id_playlist);
-    rc = sqlite3_step(stmt);
-    sqlite3_finalize(stmt);
-
-    if (rc != SQLITE_DONE) {
-        cerr << "Cannot delete data: " << sqlite3_errmsg(m_db) << endl;
-        cout << "\nPlaylists con id " << id_playlist << " No encontrada correctamente\n"<< endl;
+    if (playlistsEncontrada == nullptr){
+        cout << "\nNo existe ninguna Playlist con el ID: " << id_playlist << endl;
         return false;
-    }
+    }else{
+        const char *selectQuery = "UPDATE Playlists SET nombre = ? WHERE id = ?;";
+        sqlite3_stmt *stmt;
 
-    cout << "\nPlaylist con id " << id_playlist << " Actualizada correctamente\n"<< endl;
+        int rc = sqlite3_prepare_v2(m_db, selectQuery, -1, &stmt, 0);
+        if (rc != SQLITE_OK){
+            cerr << "E R R O R:  preparando UPDATE: " << sqlite3_errmsg(m_db) << endl;
+            return false;
+        }
+        string name = "";
+        cout<<" Ingrese nombre nuevo: ";
+        getline(cin, name);
+
+        sqlite3_bind_text(stmt, 1, name.c_str(), -1, SQLITE_TRANSIENT);
+        sqlite3_bind_int(stmt, 2, id_playlist);
+        rc = sqlite3_step(stmt);
+        sqlite3_finalize(stmt);
+
+        if (rc != SQLITE_DONE) {
+            cerr << "No se logro Actualizar la playlist: " << sqlite3_errmsg(m_db) << endl;
+            return false;
+        }
+
+        cout << "\nPlaylist con id " << id_playlist << " Actualizada correctamente"<< endl;
+    }
     return true;
 }
 
 bool ManagerDB:: DeletePlaylist(int del){
-    bool encontro = true;
-    del = ValidarRango(del, 1, cantPlaylists );
-    
-    if(encontro){
+   Playlist *playlistsEncontrada = nullptr;
+
+    for (auto p : m_playlists){
+        if (p->getId() == del){
+            playlistsEncontrada = p;
+            break;
+        }
+    }
+    if (playlistsEncontrada == nullptr){
+        cout << "\nNo existe ninguna Playlist con el ID: " << del << endl;
+        return false;
+    }else{
         const char* selectQuery = "DELETE FROM Playlists WHERE id = ?;";
         sqlite3_stmt* stmt;
 
@@ -556,69 +597,107 @@ bool ManagerDB:: DeletePlaylist(int del){
         sqlite3_finalize(stmt);
 
         if(rc != SQLITE_DONE){
-            cerr << "Cannot delete data: " << sqlite3_errmsg(m_db) << endl;
+            cerr << "No se logro Eliminar playlist" << sqlite3_errmsg(m_db) << endl;
             return false;
         }
-
         cout << "\nPlaylist con id " << del << " Eliminada correctamente\n" << endl;
-    }else{
-        cout << "\nPlaylists con id " << del << " No encontrada correctamente\n" << endl;
     }
     return true;
 }
 
 bool ManagerDB:: AddCancionPlaylist(int id_cancion, int id_playlist){
-    const char* insertQuery = 
-        "INSERT OR IGNORE INTO Playlists_Canciones (playlist_id, cancion_id) "
-        "VALUES (?, ?);";
-
-    sqlite3_stmt* stmt;
-    int rc = sqlite3_prepare_v2(m_db, insertQuery, -1, &stmt, 0);
-    
-    if (rc != SQLITE_OK) {
-        cerr << "Cannot prepare insert statement: " << sqlite3_errmsg(m_db) << endl;
-        return false;
+    Cancion *cancionEncontrada = nullptr;
+    for (auto c : m_canciones){
+        if (c->VerId() == id_cancion){
+            cancionEncontrada = c;
+            break;
+        }
     }
 
-    sqlite3_bind_int(stmt, 1, id_playlist);
-    sqlite3_bind_int(stmt, 2, id_cancion);
+    Playlist *playlistsEncontrada = nullptr;
 
-    rc = sqlite3_step(stmt);
-    sqlite3_finalize(stmt);
-
-    if (rc != SQLITE_DONE) {
-        cerr << "Cannot insert data: " << sqlite3_errmsg(m_db) << endl;
-        return false;
+    for (auto p : m_playlists){
+        if (p->getId() == id_playlist){
+            playlistsEncontrada = p;
+            break;
+        }
     }
+    if (playlistsEncontrada == nullptr or cancionEncontrada == nullptr){
+        cout<< "\nNo existe Playlist con el ID: " << id_playlist << " o Cancion con el ID: " << id_cancion <<endl;
+        return false;
+    }else{
+        const char* insertQuery = 
+            "INSERT OR IGNORE INTO Playlists_Canciones (playlist_id, cancion_id) "
+            "VALUES (?, ?);";
 
-    cout << "Canción agregada con ID: " << id_cancion << ", en Playlist: "<< id_playlist << endl;
+        sqlite3_stmt* stmt;
+        int rc = sqlite3_prepare_v2(m_db, insertQuery, -1, &stmt, 0);
+        
+        if (rc != SQLITE_OK) {
+            cerr << "E R R O R:  preparando INSERT: " << sqlite3_errmsg(m_db) << endl;
+            return false;
+        }
 
+        sqlite3_bind_int(stmt, 1, id_playlist);
+        sqlite3_bind_int(stmt, 2, id_cancion);
+
+        rc = sqlite3_step(stmt);
+        sqlite3_finalize(stmt);
+
+        if (rc != SQLITE_DONE) {
+            cerr << "No se logro Insertar Cancion en Playlist " << sqlite3_errmsg(m_db) << endl;
+            return false;
+        }
+
+        cout << "Cancion agregada con ID: " << id_cancion << ", en Playlist: "<< id_playlist << endl;
+    }
     return true;
 }
 
 bool ManagerDB:: DeleteCancionPlaylist(int id_cancion, int id_playlist){
-    const char* insertQuery = "DELETE FROM Playlists_Canciones WHERE playlist_id = ? AND cancion_id = ?;";
-
-    sqlite3_stmt* stmt;
-    int rc = sqlite3_prepare_v2(m_db, insertQuery, -1, &stmt, 0);
-    
-    if (rc != SQLITE_OK) {
-        cerr << "Cannot prepare insert statement: " << sqlite3_errmsg(m_db) << endl;
-        return false;
+    Cancion *cancionEncontrada = nullptr;
+    for (auto c : m_canciones){
+        if (c->VerId() == id_cancion){
+            cancionEncontrada = c;
+            break;
+        }
     }
 
-    sqlite3_bind_int(stmt, 1, id_playlist);
-    sqlite3_bind_int(stmt, 2, id_cancion);
+    Playlist *playlistsEncontrada = nullptr;
 
-    rc = sqlite3_step(stmt);
-    sqlite3_finalize(stmt);
-
-    if (rc != SQLITE_DONE) {
-        cerr << "Cannot insert data: " << sqlite3_errmsg(m_db) << endl;
-        return false;
+    for (auto p : m_playlists){
+        if (p->getId() == id_playlist){
+            playlistsEncontrada = p;
+            break;
+        }
     }
 
-    cout << "Cancion Eliminada con ID: " << id_cancion << ", en Playlist: "<< id_playlist << endl;
+    if (playlistsEncontrada == nullptr or cancionEncontrada == nullptr){
+        cout<< "\nNo existe Playlist con el ID: " << id_playlist << " o Cancion con el ID: " << id_cancion <<endl;
+        return false;
+    }else{
+        const char* insertQuery = "DELETE FROM Playlists_Canciones WHERE playlist_id = ? AND cancion_id = ?;";
 
+        sqlite3_stmt* stmt;
+        int rc = sqlite3_prepare_v2(m_db, insertQuery, -1, &stmt, 0);
+        
+        if (rc != SQLITE_OK) {
+            cerr << "Cannot prepare insert statement: " << sqlite3_errmsg(m_db) << endl;
+            return false;
+        }
+
+        sqlite3_bind_int(stmt, 1, id_playlist);
+        sqlite3_bind_int(stmt, 2, id_cancion);
+
+        rc = sqlite3_step(stmt);
+        sqlite3_finalize(stmt);
+
+        if (rc != SQLITE_DONE) {
+            cerr << "Cannot insert data: " << sqlite3_errmsg(m_db) << endl;
+            return false;
+        }
+
+        cout << "Cancion Eliminada con ID: " << id_cancion << ", en Playlist: "<< id_playlist << endl;
+    }
     return true;
 }

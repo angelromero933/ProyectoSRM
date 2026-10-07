@@ -1,77 +1,56 @@
 #pragma once
 #include <iostream>
 #include <string>
+#include <cctype>
 
 using namespace std;
 
-inline void limpiarBuffer(){
-    cin.clear();
-    cin.ignore(10000, '\n');
+inline void limpiarPantalla() {
+    #ifdef _WIN32
+        system("cls");
+    #else
+        system("clear");
+    #endif
 }
 
-inline int ValidarEntero(int i){
-    string cadena = to_string(i);
+inline int ValidarEntero() {
+    string valor;
     bool esValido;
-    bool primeraVez = true;
 
-    do{
-        if (!primeraVez){
-            limpiarBuffer();
-            cout << "   Ingrese un valor valido: ";
-            getline(cin, cadena);
-        }
-
+    do {
+        getline(cin, valor);
         esValido = true;
-        if (cadena.empty()){
+        if (valor.empty()) {
             esValido = false;
-        }else{
-            for (auto c : cadena){
-                if (c >= '0' && c <= '9'){
-                    continue;
+        } else {
+            for (size_t j = 0; j < valor.length(); j++) {
+                if (!isdigit(valor[j])) {
+                    esValido = false;
+                    break;
                 }
-                esValido = false; // Falla si encuentra puntos, letras o espacios
-                break;
             }
         }
-        primeraVez = false;
+        if (!esValido) {
+            cerr << "   Error, ingrese de nuevo"<<endl;
+        }
     } while (!esValido);
-
-    return stoi(cadena);
+    return stoi(valor);
 }
 
-inline int ValidarRango(int i, int r1, int r2){
-    if (i >= r1 && i <= r2){
-        limpiarBuffer();
-        return i;
-    }else{
-        do{
-            if (cin.fail()){
-                limpiarBuffer();
-            }
-            cout << " Ingrese un nro valido: ";
-            cin >> i;
-        } while (!(i >= r1 && i <= r2) || cin.fail());
+inline int ValidarRango(int numero, int minimo, int maximo){
+    while(numero < minimo || numero > maximo){
+        cout << "   Opcion fuera de rango. Ingrese un nro valido (" << minimo << "-" << maximo << "): ";
+        numero = ValidarEntero();
     }
-    limpiarBuffer();
-    return i;
+    return numero;
 }
 
-inline double ValidarRangoDouble(double i, double r1, double r2){
-    if (i >= r1 && i <= r2){
-        limpiarBuffer();
-        return i;
-    }else{
-        do{
-            if (cin.fail()){
-                cin.clear();
-                cin.ignore(10000, '\n');
-            }
-            cout << " Ingrese un nro valido: ";
-            cin >> i;
-        } while (!(i >= r1 && i <= r2) || cin.fail());
+inline double ValidarRangoDouble(double numero, double minimo, double maximo){
+    while(numero < minimo and numero > maximo){
+        cout << "Opcion fuera de rango. Ingrese un nro valido (" << minimo << "-" << maximo << "): ";
+        numero = ValidarEntero();
     }
-    limpiarBuffer();
-    return i;
+    return numero;
 }
 
 class Cancion{
@@ -120,7 +99,8 @@ public:
         int entrada;
         if (cin >> entrada)
         {
-            m_lanzamiento = ValidarRango(ValidarEntero(entrada), 1900, 2026);
+            //m_lanzamiento = ValidarRango(ValidarEntero(entrada), 1900, 2026);
+            m_lanzamiento = ValidarRango(entrada, 1900, 2026);
         }
         else
         {
@@ -168,14 +148,23 @@ public:
 };
 
 class Playlist{
+private:
+    int m_id;
+    string m_nombre;
 public:
     Nodo_cancion *cabeza = nullptr; // Donde comienza la lista
     Nodo_cancion *cola = nullptr;   // Donde termina
     Nodo_cancion *actual = nullptr; // La canción actual
-
+    Playlist(int id, string nombre) : cabeza(nullptr), cola(nullptr), actual(nullptr), m_id(id), m_nombre(nombre) {}
+    Playlist() : cabeza(nullptr), cola(nullptr), actual(nullptr), m_id(0), m_nombre("") {}
     ~Playlist(){
         Limpiar_lista();
     }
+
+    int getId() const { return m_id; }
+    string getNombre() const { return m_nombre; }
+    void setId(int id) { m_id = id; }
+    void setNombre(string nombre) { m_nombre = nombre; }
 
     void Agregar_cancion(Cancion c){
         auto *nuevo = new Nodo_cancion(c);

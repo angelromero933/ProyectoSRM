@@ -18,6 +18,7 @@ private:
     Playlist m_miLista;
 
     int cantPlaylists;      //Cantidad de playlists (las cuento cuando las leo)
+    vector<Playlist*> m_playlists;
 public:
     ManagerDB(const string &direccion);
     ~ManagerDB();

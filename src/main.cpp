@@ -3,13 +3,27 @@
 #include <limits>
 #include "ManagerDB.h"
 #include "manager.h"
+/*
+Segun probe con la ia, borrando la carpeta build y despues hacer los pasos para compilar, por primera vez(demora), 
+se deberia generar un .exe en build. Si lo copias donde quieras deberia funcioanr(cuasi portable).
+Al no tener el SRM.db, lo genera pero vacio :(, asi que pegale a donde vaya uno usado
+
+use msys2 UCRT64? algo asi era
+estando en build ,con los comandos
+cmake .. -G Ninja -DCMAKE_BUILD_TYPE=Release    
+cmake --build .
+(ya con el ultimo completo deberia estar el .exe)
+
+si hay error pasale a el cmakelists.txt a la ia pa' probar
+
+*/
+
 
 using namespace std;
 
 int main(int argc, char *argv[]) {
     int opcionCrud = 0;
-    ManagerDB db("../assets/SRM.db");
-    
+    ManagerDB db("SRM.db");
     if (!db.Init()) {
         cerr << "Error al inicializar la base de datos." << endl;
         return 1;
@@ -31,8 +45,7 @@ int main(int argc, char *argv[]) {
         cout << "+---------------------------------------------+" << endl;
         
         cout << "\nIngrese valor de opcion, 1-6: ";
-        cin >> opcionCrud;
-        limpiarBuffer();
+        opcionCrud = ValidarEntero();
         opcionCrud = ValidarRango(opcionCrud, 0, 6);
         switch (opcionCrud) { 
             case 1: { 
@@ -57,27 +70,16 @@ int main(int argc, char *argv[]) {
                 cout << "3: Actualizar Cancion\n" << endl;
                 db.Read();
                 db.ListarCanciones();
-                int id;
                 cout << "\nIngrese id de cancion a Actualizar: "; 
-                cin >> id;
-                id = ValidarEntero(id);
-                limpiarBuffer();
-                db.Update(id);
+                db.Update(ValidarEntero());
                 break;
             }
             case 4: {
                 cout << "4: Borrar Cancion\n" << endl;
                 db.Read();
                 db.ListarCanciones();
-                int id;
                 cout << "\nIngrese id de cancion a eliminar: "; 
-                cin >> id;
-                if (cin.fail()) {
-                    id = -1; // Forzamos un valor inválido para activar el validador
-                } else {
-                    cin.ignore(numeric_limits<streamsize>::max(), '\n');
-                }
-                db.Delete( ValidarEntero(id) );
+                db.Delete( ValidarEntero() );
                 break;
             }
             case 5: {
@@ -89,35 +91,23 @@ int main(int argc, char *argv[]) {
                 cout << "6: Escuchar Cancion\n" << endl;
                 db.Read();
                 db.ListarCanciones();
-                int id;
                 cout << "\nIngrese id de cancion a escuchar: "; 
-                cin >> id;
-                if (cin.fail()) {
-                    id = -1; // Forzamos un valor inválido para activar el validador
-                } else {
-                    cin.ignore(numeric_limits<streamsize>::max(), '\n');// Si ingresó un número bien, limpiamos el ENTER sobrante del buffer
-                }
-                db.EscucharCancion( ValidarEntero(id) );
-                
+                db.EscucharCancion( ValidarEntero() );
                 break;
             }
             case 0: {
                 cout << "\nSaliendo del programa..." << endl;
                 break;
             }
-            default: {
-                cout << "\nOpcion invalida. Debe ser un numero entre 0 y 5" << endl;
-                break;
-            }
         }
 
         if (opcionCrud != 0) {
             cout << "\nPresione ENTER para continuar...";
+
             cin.get();
-            system("clear");
+            limpiarPantalla();
         }
     } while (opcionCrud != 0);
-    
     cout << "<--- Programa Terminado --->" << endl;
     return 0;
 }
