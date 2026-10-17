@@ -5,7 +5,7 @@
 #include <vector>
 #include <string>
 #include <sqlite3.h>
-#include "manager.h"
+#include "Utilidades.h"
 
 using namespace std;
 
@@ -15,7 +15,6 @@ private:
     sqlite3* m_db;
     bool m_conectado;
     vector<Cancion*> m_canciones;
-    Playlist m_miLista;
 
     int cantPlaylists;      //Cantidad de playlists (las cuento cuando las leo)
     vector<Playlist*> m_playlists;
@@ -39,8 +38,30 @@ public:
     
     // Funciones Auxiliares
     void ListarCanciones();
-    void ListarPlaylist();
+    void MenuPlaylists();
     void ListarCancionesDePlaylist(int id);           //Listar las canciones de una playlist
+    bool sinCanciones(){  return m_canciones.empty();  }
+    bool tienePlaylistCanciones(int id_playlist) {
+        sqlite3_stmt* stmt;
+        const char* selectQuery = "SELECT 1 FROM Playlists_Canciones WHERE playlist_id = ? LIMIT 1;";
+        
+        int rc = sqlite3_prepare_v2(m_db, selectQuery, -1, &stmt, 0);
+        if (rc != SQLITE_OK) {
+            cerr << "ERROR: preparando SELECT a Playlists_Canciones: " << sqlite3_errmsg(m_db) << endl;
+            return false;
+        }
+        
+        sqlite3_bind_int(stmt, 1, id_playlist);
+    
+        rc = sqlite3_step(stmt); 
+        
+        bool resultado = (rc == SQLITE_ROW); 
+        
+        sqlite3_finalize(stmt); 
+        
+        return resultado;
+    }
+    
     Cancion* GetCancion(int i){
         for (auto c : m_canciones) {
             if (c->VerId() == i) {
@@ -56,7 +77,7 @@ public:
         string nombre = "";
         int rc = sqlite3_prepare_v2(m_db, selectQuery, -1, &stmt, 0);
         if (rc != SQLITE_OK) {
-            cerr << "E R R O R:  preparando SELECT: " << sqlite3_errmsg(m_db) << endl;
+            cerr << "E R R O R:  preparando SELECT del nombre de playlist: " << sqlite3_errmsg(m_db) << endl;
             exit(0) ;
         }
         sqlite3_bind_int(stmt, 1, id_playlist);
@@ -65,8 +86,8 @@ public:
         }else {
             nombre = "Playlist Desconocida"; // Valor por defecto si el ID no existe
         }
-        return nombre;
         sqlite3_finalize(stmt);
+        return nombre;
     }
     void EscucharCancion(int i);
 };

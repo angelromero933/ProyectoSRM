@@ -1,23 +1,6 @@
 #include <iostream>
-#include <sqlite3.h>
-#include <limits>
 #include "ManagerDB.h"
-#include "manager.h"
-/*
-Segun probe con la ia, borrando la carpeta build y despues hacer los pasos para compilar, por primera vez(demora), 
-se deberia generar un .exe en build. Si lo copias donde quieras deberia funcioanr(cuasi portable).
-Al no tener el SRM.db, lo genera pero vacio :(, asi que pegale a donde vaya uno usado
-
-use msys2 UCRT64? algo asi era
-estando en build ,con los comandos
-cmake .. -G Ninja -DCMAKE_BUILD_TYPE=Release    
-cmake --build .
-(ya con el ultimo completo deberia estar el .exe)
-
-si hay error pasale a el cmakelists.txt a la ia pa' probar
-
-*/
-
+#include "Utilidades.h"
 
 using namespace std;
 
@@ -38,13 +21,13 @@ int main(int argc, char *argv[]) {
         cout << "| [2]. Agregar Cancion                        |" << endl;
         cout << "| [3]. Actualizar Cancion                     |" << endl;
         cout << "| [4]. Borrar Cancion                         |" << endl;
-        cout << "| [5]. Listar Playlists                       |" << endl;
+        cout << "| [5]. Menu Playlists                         |" << endl;
         cout << "| [6]. Escuchar Cancion                       |" << endl;
         cout << "+---------------------------------------------+" << endl;
         cout << "| [0]. Salir                                  |" << endl;
         cout << "+---------------------------------------------+" << endl;
         
-        cout << "\nIngrese valor de opcion, 1-6: ";
+        cout << "Ingrese valor de opcion, 1-6: ";
         opcionCrud = ValidarEntero();
         opcionCrud = ValidarRango(opcionCrud, 0, 6);
         switch (opcionCrud) { 
@@ -54,7 +37,7 @@ int main(int argc, char *argv[]) {
                 break;
             }
             case 2: { 
-                cout << "2: Agregar Cancion\n" << endl;
+                cout << "2: Agregar Cancion" << endl;
                 Cancion aux;
                 aux.IngresarNombre();
                 aux.IngresarNombreAlbum();
@@ -67,30 +50,41 @@ int main(int argc, char *argv[]) {
                 break;
             }
             case 3: { 
-                cout << "3: Actualizar Cancion\n" << endl;
+                cout << "3: Actualizar Cancion" << endl;
                 db.Read();
+                if (db.sinCanciones()) {
+                    cout<<"no hay canciones"<<endl;
+                    break;  
+                }
                 db.ListarCanciones();
-                cout << "\nIngrese id de cancion a Actualizar: "; 
-                db.Update(ValidarEntero());
+                cout << "\nIngrese id de cancion a Actualizar: ";
+                int i = ValidarEntero();
+                db.Update(i);
                 break;
             }
             case 4: {
-                cout << "4: Borrar Cancion\n" << endl;
+                cout << "4: Borrar Cancion" << endl;
                 db.Read();
-                db.ListarCanciones();
+                if (db.sinCanciones()) {
+                    cout<<"no hay canciones"<<endl;
+                    break;  
+                }
                 cout << "\nIngrese id de cancion a eliminar: "; 
                 db.Delete( ValidarEntero() );
                 break;
             }
             case 5: {
-                cout << "5: Listar Playlists\n" << endl;
-                db.ListarPlaylist();
+                cout << "5: Menu Playlists\n" << endl;
+                db.MenuPlaylists();
                 break;
             }
             case 6: {
                 cout << "6: Escuchar Cancion\n" << endl;
                 db.Read();
-                db.ListarCanciones();
+                if (db.sinCanciones()) {
+                    cout<<"no hay canciones"<<endl;
+                    break;  
+                }
                 cout << "\nIngrese id de cancion a escuchar: "; 
                 db.EscucharCancion( ValidarEntero() );
                 break;

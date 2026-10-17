@@ -1,6 +1,7 @@
-#include "ManagerDB.h"
 #include <iomanip>
-ManagerDB::ManagerDB(const string &direccion) : m_direccion(direccion), m_db(nullptr), m_conectado(false){}
+#include "ManagerDB.h"
+
+ManagerDB::ManagerDB(const string &direccion) : m_direccion(direccion), m_db(nullptr), m_conectado(false){  }
 
 ManagerDB::~ManagerDB(){
     if (m_db) {
@@ -82,7 +83,6 @@ bool ManagerDB:: Read(){
         delete c;
     } 
     m_canciones.clear();
-    m_miLista.Limpiar_lista();
     
     while (sqlite3_step(stmt) == SQLITE_ROW) {
         int id = sqlite3_column_int(stmt, 0);
@@ -95,7 +95,6 @@ bool ManagerDB:: Read(){
         
         Cancion* c = new Cancion(id, nombre, album, artista, duracion, lanzamiento, url);
         m_canciones.push_back(c);
-        m_miLista.Agregar_cancion(*c);
     }
     
     sqlite3_finalize(stmt);
@@ -133,7 +132,7 @@ bool ManagerDB:: Add(Cancion &m_cancion) {
 }
 
 bool ManagerDB:: Update(int upd){
-    bool encontro;
+    bool encontro = false;
     int indiceActualizar = 0;
 
     for (size_t i = 0; i < m_canciones.size(); ++i) {
@@ -153,8 +152,7 @@ bool ManagerDB:: Update(int upd){
             return false;
         }
 
-        Cancion cancionEncontrada;
-        cancionEncontrada = *GetCancion(indiceActualizar);
+        Cancion* cancionEncontrada = GetCancion(upd);
         
         int opcion = 0;
         cout<<"1. Cambiar Nombre"<<endl;
@@ -167,55 +165,67 @@ bool ManagerDB:: Update(int upd){
 
         cout<<"ingrese opcion a cambiar: ";  
         opcion = ValidarEntero();
-        opcion = ValidarRango(opcion, 1, 6);
+        opcion = ValidarRango(opcion, 1, 7);
         switch(opcion){    
             case 1:{
-                cout<<"\nCambiar Nombre ...";
-                cancionEncontrada.IngresarNombre();
+                cout<<"\nCambiar Nombre ..."<<endl;
+                cout<<"Nombre Anterior: "<<cancionEncontrada->VerNombre()<<endl;
+                cout<<"Nuevo Nombre: "<<endl;
+                cancionEncontrada->IngresarNombre();
                 break;
             }
             case 2:{
-                cout<<"\nCambiar Artista ...";
-                cancionEncontrada.IngresarNombreArtista();
+                cout<<"\nCambiar Artista ..."<<endl;
+                cout<<"Artista Anterior: "<<cancionEncontrada->VerArtista()<<endl;
+                cout<<"Nuevo Artista: "<<endl;
+                cancionEncontrada->IngresarNombreArtista();
                 break;
             }
             case 3:{
-                cout<<"\nCambiar Album ...";
-                cancionEncontrada.IngresarNombreAlbum();
+                cout<<"\nCambiar Album ..."<<endl;
+                cout<<"Album Anterior: "<<cancionEncontrada->VerAlbum()<<endl;
+                cout<<"Nuevo Artista: "<<endl;
+                cancionEncontrada->IngresarNombreAlbum();
                 break;
             }
             case 4:{
-                cout<<"\nCambiar Duracion ...";
-                cancionEncontrada.IngresarDuracion();
+                cout<<"\nCambiar Duracion ..."<<endl;
+                cout<<"Duracion Anterior: "<<cancionEncontrada->VerDuracion()<<endl;
+                cout<<"Nueva Duracion: "<<endl;
+                cancionEncontrada->IngresarDuracion();
                 break;
             }
             case 5:{
-                cout<<"\nCambiar Lanzamiento ...";
-                cancionEncontrada.IngresarLanzamiento();
+                cout<<"\nCambiar Lanzamiento ..."<<endl;
+                cout<<"Lanzamiento Anterior: "<<cancionEncontrada->VerLanzamiento()<<endl;
+                cout<<"Nuevo Lanzamiento: "<<endl;
+                cancionEncontrada->IngresarLanzamiento();
                 break;
             }
             case 6:{
-                cout<<"\nCambiar Url ...";
-                cancionEncontrada.IngresarUrl();
+                cout<<"\nCambiar Url ..."<<endl;
+                cout<<"Url Anterior: "<<cancionEncontrada->VerUrl()<<endl;
+                cout<<"Nuevo Url: "<<endl;
+                cancionEncontrada->IngresarUrl();
                 break;
             }
             case 7:{
                 cout<<"\nCambiar Todo ...\n";
-                cancionEncontrada.IngresarNombre();
-                cancionEncontrada.IngresarNombreAlbum();
-                cancionEncontrada.IngresarNombreArtista();
-                cancionEncontrada.IngresarDuracion();
-                cancionEncontrada.IngresarLanzamiento();
-                cancionEncontrada.IngresarUrl();
+                cancionEncontrada->IngresarNombre();
+                cancionEncontrada->IngresarNombreAlbum();
+                cancionEncontrada->IngresarNombreArtista();
+                cancionEncontrada->IngresarDuracion();
+                cancionEncontrada->IngresarLanzamiento();
+                cancionEncontrada->IngresarUrl();
                 break;
             }
         }
-        sqlite3_bind_text(stmt, 1, cancionEncontrada.VerNombre().c_str(), -1, SQLITE_TRANSIENT);
-        sqlite3_bind_text(stmt, 2, cancionEncontrada.VerAlbum().c_str(), -1, SQLITE_TRANSIENT);
-        sqlite3_bind_text(stmt, 3, cancionEncontrada.VerArtista().c_str(), -1, SQLITE_TRANSIENT);
-        sqlite3_bind_double(stmt, 4, cancionEncontrada.VerDuracion());
-        sqlite3_bind_int(stmt, 5, cancionEncontrada.VerLanzamiento());
-        sqlite3_bind_text(stmt, 6, cancionEncontrada.VerUrl().c_str(), -1, SQLITE_TRANSIENT);
+        sqlite3_bind_text(stmt, 1, cancionEncontrada->VerNombre().c_str(), -1, SQLITE_TRANSIENT);
+        sqlite3_bind_text(stmt, 2, cancionEncontrada->VerAlbum().c_str(), -1, SQLITE_TRANSIENT);
+        sqlite3_bind_text(stmt, 3, cancionEncontrada->VerArtista().c_str(), -1, SQLITE_TRANSIENT);
+        sqlite3_bind_double(stmt, 4, cancionEncontrada->VerDuracion());
+        sqlite3_bind_int(stmt, 5, cancionEncontrada->VerLanzamiento());
+        sqlite3_bind_text(stmt, 6, cancionEncontrada->VerUrl().c_str(), -1, SQLITE_TRANSIENT);
         sqlite3_bind_int(stmt, 7, upd);
 
         rc = sqlite3_step(stmt);
@@ -226,6 +236,7 @@ bool ManagerDB:: Update(int upd){
             return false;
         }
         cout<<"Cancion con id " << upd << " Actualizada correctamente"<<endl;
+        cancionEncontrada->ListarCancion();
     }else{
         cout<<"Cancion con id " << upd << " No Encontrada correctamente"<<endl;
     }
@@ -233,7 +244,7 @@ bool ManagerDB:: Update(int upd){
 }
 
 bool ManagerDB::Delete(int del){
-    bool encontro;
+    bool encontro = false;
     del = ValidarRango(del, 1, m_canciones.back()->VerId());
     int indiceEliminar = 0;
 
@@ -292,15 +303,15 @@ void ManagerDB::ListarCanciones() {
 
 }
 
-void ManagerDB::ListarPlaylist() {
+void ManagerDB::MenuPlaylists() {
     int opcion = 0;
     do{
         cout << "+---------------------------------------------+" << endl;
-        cout << "|                  Playlists                  |" << endl;
+        cout << "|               Menu Playlists                |" << endl;
         cout << "+---------------------------------------------+" << endl;
-        cout << "| [1]. Crear Playlist                         |" << endl;
-        cout << "| [2]. Eliminar Playlist                      |" << endl;
-        cout << "| [3]. Ver Playlists                          |" << endl;
+        cout << "| [1]. Ver Playlists                           |" << endl;
+        cout << "| [2]. Crear Playlist                         |" << endl;
+        cout << "| [3]. Eliminar Playlists                     |" << endl;
         cout << "| [4]. Cambiar Nombre Playlist                |" << endl;
         cout << "| [5]. Agregar Cancion/es a Playlist          |" << endl;
         cout << "| [6]. Eliminar Cancion/es a Playlist         |" << endl;
@@ -312,55 +323,87 @@ void ManagerDB::ListarPlaylist() {
         opcion = ValidarRango(opcion, 0, 6);
         switch(opcion){    
             case 1:{
-                cout<<"\nCrear Playlist ...";
+                cout<<"\nVer Playlists ..."<<endl;
+                cout<<"... Recuerde ingresar [0] tambien para salir ..."<<endl;
+                ReadPlaylists();
+                if(m_playlists.empty()){
+                    cout<<"Playlists vacia"<<endl;
+                    break;
+                }
+                
+                int id;
+                cout<<" \nIngrese ID de Playlist para ver su lista de canciones: "; 
+                id = ValidarEntero();
+                if(id == 0){
+                    cout<<" Saliendo de Menu Playlists..."<<endl; break;
+                } 
+                ListarCancionesDePlaylist(id);
+                break;
+            }
+            case 2:{
+                cout<<"\nCrear Playlist ..."<<endl;
                 string name;
                 cout<<" \n Ingrese el nombre de la Playlist: ";
                 getline(cin, name);
                 AddPlaylist(name);
                 break;
             }
-            case 2:{
-                cout<<"\nEliminar Playlist ...";
+            case 3:{
+                cout<<"\nEliminar Playlist ..."<<endl;
+                cout<<"... Recuerde ingresar [0] tambien para salir ..."<<endl;
                 int del;
                 ReadPlaylists();
+                if(m_playlists.empty()){
+                    cout<<"Playlists vacia"<<endl;
+                    break;
+                }
+                
                 cout<<" \n  Ingrese ID para Eliminar Playlist: "; 
                 del = ValidarEntero();
-                DeletePlaylist(del);
-                break;
-            }
-            case 3:{
-                cout<<"\nVer Playlists ...";
-                ReadPlaylists();
-                int id;
-                cout<<" \n Ingrese ID de Playlist para ver su lista de canciones, o 0 para salir: "; 
-                id = ValidarEntero();
-                if(id == 0){
-                    cout<<" Saliendo de Menu Playlists.."<<endl; break;
+                if(del == 0){
+                    cout<<" Saliendo de Eliminar Playlist..."<<endl; break;
                 } 
-                ListarCancionesDePlaylist(id);
+                DeletePlaylist(del);
                 break;
             }
             case 4:{
                 cout<<"\nCambiar nombre a Playlist ..."<<endl;
+                cout<<"... Recuerde ingresar [0] tambien para salir ..."<<endl;
                 int upd;
                 ReadPlaylists();
+                if(m_playlists.empty()){
+                    cout<<"Playlists vacia"<<endl;
+                    break;
+                }
                 
                 cout<<" Ingrese ID para Cambiar Nombre Playlist: ";
                 upd = ValidarEntero();
+                if(upd == 0){
+                    cout<<" Saliendo de Cambiar Nombre Playlist..."<<endl; break;
+                } 
                 UpdatePlaylist(upd);
                 break;
             }
             case 5:{
-                cout<<"\nAgregar cancion/es a Playlist ...";
+                cout<<"\nAgregar cancion/es a Playlist ..."<<endl;
+                cout<<"... Recuerde ingresar [0] tambien para salir ..."<<endl;
                 ReadPlaylists();
+                if(m_playlists.empty()){
+                    cout<<"sin Playlists creadas"<<endl;
+                    break;
+                }
+                
                 int id_playlist;
                 cout<<"\n Ingrese ID de Playlist para Agregar Cancion/es: "; 
                 id_playlist = ValidarEntero();
+                if(id_playlist == 0){
+                    cout<<" Saliendo de Agregar Cancion/es a Playlist..."<<endl; break;
+                } 
                 ListarCancionesDePlaylist(id_playlist);
                 int opcion = 0, id = 0;
                 ListarCanciones();
                 do{
-                    cout<<" Ingrese ID de cancion a Agregar a la Playlist "<< getNombrePlaylist(id_playlist)<< ": " <<endl;
+                    cout<<"\nIngrese ID de cancion a Agregar a la Playlist "<< getNombrePlaylist(id_playlist)<< ": " <<endl;
                     id = ValidarEntero();
                     if (id == 0) {
                         break; // Salir inmediatamente si ingresa 0
@@ -375,26 +418,43 @@ void ManagerDB::ListarPlaylist() {
                 break;
             }
             case 6:{
-                cout<<"\nEliminar cancion/es de Playlist ...";
+                cout<<"\nEliminar cancion/es de Playlist ..."<<endl;
+                cout<<"... Recuerde ingresar [0] tambien para salir ..."<<endl;
                 ReadPlaylists();
+                if(m_playlists.empty()){
+                    cout<<"Playlists vacias"<<endl;
+                    break;
+                }
+                
                 int id_playlist;
                 cout<<"\n Ingrese ID de Playlist para Eliminar Cancion/es: ";
                 id_playlist = ValidarEntero();
-                ListarCancionesDePlaylist(id_playlist);
+                if(id_playlist == 0){
+                    cout<<" Saliendo de Agregar Cancion/es a Playlist..."<<endl; break;
+                } 
+                
                 int opcion = 0, id = 0;
-                do{
-                    cout<<" Ingrese ID de cancion a Eliminar de la Playlist "<< getNombrePlaylist(id_playlist)<< ": " <<endl;
-                    id = ValidarEntero();
-                    if (id == 0) {
-                        break; // Salir si ingresa 0
-                    }
-                    Cancion* cancionEncontrada = GetCancion(id);
-                    if (cancionEncontrada != nullptr) {
-                        DeleteCancionPlaylist( cancionEncontrada->VerId() , id_playlist);
-                    } else {
-                        cout << " No existe una cancion con el ID: " << id << endl;
-                    }
-                }while(id != 0);
+                
+                if(tienePlaylistCanciones(id_playlist)){
+                    ListarCancionesDePlaylist(id_playlist);
+                    do{
+                        cout<<"\nIngrese ID de cancion a Eliminar de la Playlist "<< getNombrePlaylist(id_playlist)<< ": " <<endl;
+                        id = ValidarEntero();
+                        if (id == 0) {
+                            break; // Salir si ingresa 0
+                        }
+
+                        Cancion* cancionEncontrada = GetCancion(id);
+                        if (cancionEncontrada != nullptr) {
+                            DeleteCancionPlaylist( cancionEncontrada->VerId() , id_playlist);
+                        } else {
+                            cout << " No existe una cancion con el ID: " << id << endl;
+                        }
+                    }while(id != 0);
+                    break;
+                }else{
+                    cout<<"La playlist "<< getNombrePlaylist(id_playlist) <<" No tiene canciones"<<endl;    
+                }
                 break;
             }
         }
@@ -435,7 +495,7 @@ void ManagerDB:: ListarCancionesDePlaylist(int id_playlist) {
 
         sqlite3_bind_int(stmt, 1, id_playlist);
 
-        cout << "\n--- CANCIONES EN LA PLAYLIST (ID: " << id_playlist << ") ---" << endl;
+        cout << "\n--- CANCIONES EN LA PLAYLIST (ID: " << id_playlist << ")" << getNombrePlaylist(id_playlist) << " ---" << endl;
         int i = 1;
 
         while (sqlite3_step(stmt) == SQLITE_ROW) {
