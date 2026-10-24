@@ -28,6 +28,7 @@ inline void limpiarPantalla() {
     #endif
 }
 
+//uso de "\33[1A\33[2K\r" , codigo ansi o ascii para borrar la linea del cursor y vovler a escribir 
 inline int ValidarEntero() {
     string valor;
     bool esValido;
@@ -46,7 +47,7 @@ inline int ValidarEntero() {
             }
         }
         if (!esValido) {
-            cerr << "   Error, ingrese de nuevo: ";
+            cerr << "   \33[1A\33[2K\rError, ingrese de nuevo: ";
         }
     } while (!esValido);
     return stoi(valor);
@@ -54,15 +55,7 @@ inline int ValidarEntero() {
 
 inline int ValidarRango(int numero, int minimo, int maximo){
     while(numero < minimo || numero > maximo){
-        cout << "   Opcion fuera de rango. Ingrese un nro valido (" << minimo << "-" << maximo << "): ";
-        numero = ValidarEntero();
-    }
-    return numero;
-}
-
-inline double ValidarRangoDouble(double numero, double minimo, double maximo){
-    while(numero < minimo or numero > maximo){
-        cout << "Opcion fuera de rango. Ingrese un nro valido (" << minimo << "-" << maximo << "): ";
+        cout << "   \33[1A\33[2K\rOpcion fuera de rango. Ingrese un nro valido (" << minimo << "-" << maximo << "): ";
         numero = ValidarEntero();
     }
     return numero;
@@ -78,8 +71,12 @@ inline double ValidarDouble() {
             esValido = false;
         } else {
             size_t puntos = 0;
-            
+             
             for (size_t j = 0; j < valor.length(); j++) {
+                if(valor[0] == '.'){
+                    esValido = false;
+                    break;  
+                }
                 if (valor[j] == '.') {
                     puntos++;
                     if (puntos > 1) { // No puede haber más de un punto
@@ -94,10 +91,34 @@ inline double ValidarDouble() {
             }
         }
         if (!esValido) {
-            cerr << " Error, ingrese de nuevo: ";
+            cerr << " \33[1A\33[2K\rError, ingrese de nuevo: ";
         }
     } while (!esValido);
     return stod(valor); // Usamos stod para convertir string a double
+}
+
+inline double ValidarRangoDouble(double numero, double minimo, double maximo){
+    while(numero < minimo or numero > maximo){
+        cout << "   \33[1A\33[2K\rOpcion fuera de rango. Ingrese un nro valido (" << minimo << "-" << maximo << "): ";
+        numero = ValidarDouble();
+    }
+    return numero;
+}
+
+inline string validarString(){
+    string entrada;
+    bool esValido;
+    do {
+        getline(cin, entrada);
+        esValido = true;
+
+        if (entrada.empty()) { //si esta vacio repite el bucle de ingresar
+            esValido = false;
+            cerr << "   \33[1A\33[2K\rError entrada vacia, ingrese de nuevo: ";
+        }
+    } while (!esValido);
+
+    return entrada;
 }
 
 inline string ValidarUrl(){
@@ -109,11 +130,20 @@ inline string ValidarUrl(){
 
         if (entrada.empty() or !regex_match(entrada, patron)) { //si esta vacio o no cumple el regex repite el bucle de ingresar
             esValido = false;
-            cerr << "   Error, ingrese de nuevo: ";
+            cerr << "   \33[1A\33[2K\rError, ingrese de nuevo: ";
         }
     } while (!esValido);
 
     return entrada;
+}
+
+inline bool DescargarCancionYouTube(const std::string& urlYouTube, const std::string& nombreArchivo){
+    string rutaYtDlp = "../terceros/yt-dlp";
+    // Descarga y convierte el audio directamente a MP3 binario usando ffmpeg
+    string comando = rutaYtDlp + " -x --audio-format mp3 -o \"../assets/canciones/" + nombreArchivo + ".%(ext)s\" \"" + urlYouTube + "\"";
+    
+    cout << "\n[+] Descargando audio desde YouTube..." << endl;
+    return (system(comando.c_str()) == 0);
 }
 
 class Cancion{
@@ -133,17 +163,17 @@ public:
 
     void IngresarNombre(){
         cout << "Ingrese Nombre de la Cancion: ";
-        getline(cin, m_nombre);
+        m_nombre = validarString();
     }
 
     void IngresarNombreAlbum(){
         cout << "Ingrese Nombre del Album: ";
-        getline(cin, m_album);
+        m_album = validarString();
     }
 
     void IngresarNombreArtista(){
         cout << "Ingrese Nombre del Artista: ";
-        getline(cin, m_artista);
+        m_artista = validarString();
     }
 
     void IngresarDuracion(){

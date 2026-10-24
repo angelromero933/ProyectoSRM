@@ -5,6 +5,8 @@
 using namespace std;
 
 int main(int argc, char *argv[]) {
+    limpiarPantalla();
+    
     int opcionCrud = 0;
     ManagerDB db("SRM.db");
     if (!db.Init()) {
@@ -12,7 +14,7 @@ int main(int argc, char *argv[]) {
         return 1;
     }
     db.Read();  // Carga inicial de datos desde SQLite
-
+    
     do {
         cout << "+---------------------------------------------+" << endl;
         cout << "| Programa Simulador de Reproductor de Musica |" << endl;
@@ -27,7 +29,7 @@ int main(int argc, char *argv[]) {
         cout << "| [0]. Salir                                  |" << endl;
         cout << "+---------------------------------------------+" << endl;
         
-        cout << "Ingrese valor de opcion, 1-6: ";
+        cout << "Ingrese valor de opcion, 1-6: "<<endl;
         opcionCrud = ValidarEntero();
         opcionCrud = ValidarRango(opcionCrud, 0, 6);
         switch (opcionCrud) { 
@@ -57,7 +59,7 @@ int main(int argc, char *argv[]) {
                     break;  
                 }
                 db.ListarCanciones();
-                cout << "\nIngrese id de cancion a Actualizar: ";
+                cout << "\nIngrese id de cancion a Actualizar: "<<endl;
                 int i = ValidarEntero();
                 db.Update(i);
                 break;
@@ -69,7 +71,8 @@ int main(int argc, char *argv[]) {
                     cout<<"no hay canciones"<<endl;
                     break;  
                 }
-                cout << "\nIngrese id de cancion a eliminar: "; 
+                db.ListarCanciones();
+                cout << "\nIngrese id de cancion a eliminar: "<<endl; 
                 db.Delete( ValidarEntero() );
                 break;
             }
@@ -79,13 +82,14 @@ int main(int argc, char *argv[]) {
                 break;
             }
             case 6: {
-                cout << "6: Escuchar Cancion\n" << endl;
+                cout << "6: Escuchar Cancion" << endl;
                 db.Read();
                 if (db.sinCanciones()) {
                     cout<<"no hay canciones"<<endl;
                     break;  
                 }
-                cout << "\nIngrese id de cancion a escuchar: "; 
+                db.ListarCanciones();
+                cout << "\nIngrese id de cancion a escuchar: "<<endl; 
                 db.EscucharCancion( ValidarEntero() );
                 break;
             }
